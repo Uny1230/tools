@@ -31,6 +31,7 @@
     --table-head-bg: var(--bg);
     --toast-bg: #1d1d1f;
     --toast-text: #fff;
+    --underline-color: #ff3b30;
     --note-bg: #fffde7;
     --note-border: #fbc02d;
   }
@@ -57,6 +58,7 @@
     --toast-text: #1c1c1e;
     --note-bg: #3a3520;
     --note-border: #f9a825;
+    --underline-color: #ff6b6b;
   }
 
   html { font-size: 16px; -webkit-font-smoothing: antialiased; }
@@ -291,7 +293,8 @@
   /* ========== Highlight (划线) ========== */
   mark[data-hl] {
     background: none;
-    border-bottom: 2px solid #ff3b30;
+    color: inherit;
+    border-bottom: 2px solid var(--underline-color);
     border-radius: 0;
     padding: 0;
     cursor: default;
@@ -381,37 +384,39 @@
   .annotation-popup .note-actions button:hover { background: var(--border); }
   .annotation-popup .note-text { white-space: pre-wrap; word-break: break-word; }
 
-  /* ========== Selection Toolbar ========== */
-  .sel-toolbar {
-    position: fixed;
+  /* ========== Floating Toolbar (near cursor) ========== */
+  .anno-toolbar {
     display: none;
+    position: absolute;
+    z-index: 300;
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: .35rem;
     box-shadow: 0 6px 20px rgba(0,0,0,.12);
-    z-index: 300;
-    gap: .2rem;
+    align-items: center;
+    gap: .25rem;
     flex-direction: row;
   }
-  .sel-toolbar.show { display: flex; }
-
-  .sel-toolbar button {
-    width: 32px;
-    height: 32px;
+  .anno-toolbar.show { display: flex; }
+  .anno-toolbar button {
+    display: inline-flex;
+    align-items: center;
+    gap: .3rem;
+    padding: .35rem .7rem;
     border: none;
     border-radius: 8px;
-    cursor: pointer;
-    font-size: .8rem;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all .15s ease;
     background: transparent;
     color: var(--text);
+    font-size: .8rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s ease;
+    white-space: nowrap;
   }
-  .sel-toolbar button:hover { background: var(--border); }
-  .sel-toolbar .sep {
+  .anno-toolbar button:hover { background: var(--border); }
+  .anno-toolbar button svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .anno-toolbar .sep {
     width: 1px;
     background: var(--border);
     margin: 4px 2px;
@@ -462,13 +467,25 @@
   /* ========== Print Styles ========== */
   @media print {
     html { font-size: 12pt; }
-    body { background: #fff; }
-    header, .upload-zone, .actions, .file-info, .theme-toggle, .sel-toolbar, .note-modal-overlay { display: none !important; }
+    body { background: #fff !important; color: #000 !important; }
+    header, .upload-zone, .actions, .file-info, .theme-toggle, .anno-toolbar, .note-modal-overlay, footer { display: none !important; }
     .preview-wrapper { display: block !important; max-width: none; margin: 0; padding: 0; }
     .preview-card {
       box-shadow: none;
       border-radius: 0;
       padding: 0;
+      background: #fff !important;
+      color: #000 !important;
+    }
+    .markdown-body, .markdown-body p, .markdown-body li, .markdown-body td,
+    .markdown-body th, .markdown-body h1, .markdown-body h2, .markdown-body h3,
+    .markdown-body h4, .markdown-body h5, .markdown-body h6,
+    .markdown-body blockquote {
+      color: #000 !important;
+      background: transparent !important;
+    }
+    .markdown-body h1, .markdown-body h2 {
+      border-bottom-color: #ccc !important;
     }
     .markdown-body pre {
       background: #f5f5f5 !important;
@@ -476,10 +493,29 @@
       border: 1px solid #ddd;
     }
     .markdown-body pre code { color: #1d1d1f !important; }
-    .markdown-body a { color: var(--accent); }
-    .markdown-body a::after { content: " (" attr(href) ")"; font-size: .8em; color: #999; }
+    .markdown-body code {
+      background: #f0f0f0 !important;
+      color: #1d1d1f !important;
+    }
+    .markdown-body a { color: #0066cc !important; }
+    .markdown-body a::after { content: " (" attr(href) ")"; font-size: .8em; color: #666; }
+    .markdown-body th {
+      background: #f0f0f0 !important;
+      color: #000 !important;
+    }
+    .markdown-body tr:nth-child(even) {
+      background: #f8f8f8 !important;
+    }
+    .markdown-body blockquote {
+      border-left-color: #0066cc !important;
+    }
+    mark[data-hl] {
+      border-bottom-color: #ff3b30 !important;
+    }
     mark[data-hl] .hl-remove { display: none !important; }
+    .annotation-anchor { border-bottom-color: #0066cc !important; }
     .annotation-popup { display: none !important; }
+    .annotation-badge { background: #0066cc !important; }
 
     @page {
       size: A4;
@@ -607,14 +643,16 @@
   </div>
 </div>
 
-<!-- Selection Toolbar (appears on text select) -->
-<div class="sel-toolbar" id="selToolbar">
-  <button onclick="applyHighlight('red')" title="红色下划线">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="20"/><path d="M6 17l6-14 6 14" stroke="currentColor" stroke-width="2"/></svg>
+<!-- Floating Toolbar (near cursor on text select) -->
+<div class="anno-toolbar" id="annoToolbar">
+  <button onclick="doHighlight()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="var(--underline-color)" stroke-width="2.5" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="20"/></svg>
+    划线
   </button>
   <div class="sep"></div>
-  <button onclick="openNoteModal()" title="添加批注">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  <button onclick="doAnnotate()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    批注
   </button>
 </div>
 
@@ -738,7 +776,6 @@
   const btnPrint = document.getElementById('btnPrint');
   const btnReset = document.getElementById('btnReset');
   const btnClearAnnotations = document.getElementById('btnClearAnnotations');
-  const selToolbar = document.getElementById('selToolbar');
   const noteModalOverlay = document.getElementById('noteModalOverlay');
 
   let currentMdRaw = '';
@@ -783,6 +820,7 @@
     const reader = new FileReader();
     reader.onload = (e) => {
       currentMdRaw = e.target.result;
+      annotationCounter = 0;
       renderMarkdown(currentMdRaw, true);
     };
     reader.readAsText(file);
@@ -811,7 +849,18 @@
   }
 
   function printPreview() {
-    window.print();
+    // Temporarily switch to light theme for printing
+    const currentTheme = document.documentElement.getAttribute('data-theme');
+    document.documentElement.setAttribute('data-theme', 'light');
+
+    // Small delay to let styles apply, then print
+    setTimeout(() => {
+      window.print();
+      // Restore theme after print dialog closes
+      if (currentTheme) {
+        document.documentElement.setAttribute('data-theme', currentTheme);
+      }
+    }, 100);
   }
 
   function resetAll() {
@@ -834,39 +883,66 @@
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
-  // ========== Selection Toolbar ==========
-  document.addEventListener('mouseup', (e) => {
-    // Ignore clicks inside toolbar / modal
-    if (selToolbar.contains(e.target) || noteModalOverlay.contains(e.target)) return;
+  // ========== Floating Toolbar ==========
+  const annoToolbar = document.getElementById('annoToolbar');
+  let lastMouseX = 0, lastMouseY = 0;
 
+  // Track mouse position
+  document.addEventListener('mousemove', (e) => {
+    lastMouseX = e.pageX;
+    lastMouseY = e.pageY;
+  });
+
+  function showToolbarNearMouse() {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) {
-      hideSelToolbar();
+      hideToolbar();
       return;
     }
-
-    // Only show toolbar when selection is inside preview
     const range = sel.getRangeAt(0);
     if (!previewContent.contains(range.commonAncestorContainer)) {
-      hideSelToolbar();
+      hideToolbar();
+      return;
+    }
+    const text = sel.toString().trim();
+    if (!text) {
+      hideToolbar();
       return;
     }
 
     pendingRange = range.cloneRange();
-    const rect = range.getBoundingClientRect();
-    selToolbar.style.left = Math.max(8, rect.left + rect.width / 2 - 100) + 'px';
-    selToolbar.style.top = (rect.top - 50 + window.scrollY) + 'px';
-    selToolbar.classList.add('show');
+
+    // Position near cursor
+    annoToolbar.style.left = (lastMouseX + 10) + 'px';
+    annoToolbar.style.top = (lastMouseY - 45) + 'px';
+    annoToolbar.classList.add('show');
+  }
+
+  function hideToolbar() {
+    annoToolbar.classList.remove('show');
+  }
+
+  // Show on mouseup (with small delay for selection to finalize)
+  document.addEventListener('mouseup', (e) => {
+    if (annoToolbar.contains(e.target) || noteModalOverlay.contains(e.target)) return;
+    setTimeout(showToolbarNearMouse, 60);
   });
 
+  // Hide on mousedown outside
   document.addEventListener('mousedown', (e) => {
-    if (!selToolbar.contains(e.target) && !noteModalOverlay.contains(e.target)) {
-      hideSelToolbar();
+    if (!annoToolbar.contains(e.target) && !noteModalOverlay.contains(e.target)) {
+      hideToolbar();
     }
   });
 
-  function hideSelToolbar() {
-    selToolbar.classList.remove('show');
+  function doHighlight() {
+    applyHighlight('red');
+    hideToolbar();
+  }
+
+  function doAnnotate() {
+    openNoteModal();
+    hideToolbar();
   }
 
   // ========== Highlight ==========
@@ -904,7 +980,6 @@
     }
 
     sel.removeAllRanges();
-    hideSelToolbar();
     pendingRange = null;
     btnClearAnnotations.style.display = 'inline-flex';
     saveSession();
@@ -936,7 +1011,6 @@
     document.getElementById('noteInput').value = '';
     noteModalOverlay.classList.add('show');
     setTimeout(() => document.getElementById('noteInput').focus(), 100);
-    hideSelToolbar();
   }
 
   function closeNoteModal() {
@@ -1257,7 +1331,7 @@
     }
     if (e.key === 'Escape') {
       closeNoteModal();
-      hideSelToolbar();
+      hideToolbar();
       document.querySelectorAll('.annotation-popup.show').forEach(p => p.classList.remove('show'));
     }
   });
