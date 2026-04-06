@@ -31,6 +31,8 @@
     --table-head-bg: var(--bg);
     --toast-bg: #1d1d1f;
     --toast-text: #fff;
+    --note-bg: #fffde7;
+    --note-border: #fbc02d;
   }
 
   [data-theme="dark"] {
@@ -53,6 +55,8 @@
     --table-head-bg: #3a3a3c;
     --toast-bg: #f5f5f7;
     --toast-text: #1c1c1e;
+    --note-bg: #3a3520;
+    --note-border: #f9a825;
   }
 
   html { font-size: 16px; -webkit-font-smoothing: antialiased; }
@@ -94,7 +98,7 @@
   }
   .logo svg { width: 22px; height: 22px; }
 
-  .actions { display: flex; gap: .6rem; }
+  .actions { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
 
   .btn {
     display: inline-flex;
@@ -117,6 +121,11 @@
     border: 1px solid var(--border);
   }
   .btn-secondary:hover { background: var(--border); }
+  .btn-secondary.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
 
   .btn-primary {
     background: var(--accent);
@@ -279,11 +288,182 @@
     accent-color: var(--accent);
   }
 
+  /* ========== Highlight (划线) ========== */
+  mark[data-hl] {
+    background: none;
+    border-bottom: 2px solid #ff3b30;
+    border-radius: 0;
+    padding: 0;
+    cursor: default;
+    position: relative;
+  }
+
+  mark[data-hl] .hl-remove {
+    display: none;
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    width: 18px;
+    height: 18px;
+    background: #ff3b30;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 18px;
+    text-align: center;
+    cursor: pointer;
+    z-index: 10;
+  }
+  mark[data-hl]:hover .hl-remove { display: block; }
+
+  /* ========== Annotation (批注) ========== */
+  .annotation-anchor {
+    border-bottom: 2px dashed var(--accent);
+    cursor: pointer;
+    position: relative;
+  }
+  .annotation-anchor:hover { background: rgba(0,113,227,.08); }
+
+  .annotation-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 10px;
+    font-weight: 700;
+    vertical-align: super;
+    margin-left: 2px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .annotation-popup {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    min-width: 240px;
+    max-width: 360px;
+    background: var(--note-bg);
+    border: 1px solid var(--note-border);
+    border-radius: 10px;
+    padding: .8rem 1rem;
+    font-size: .85rem;
+    line-height: 1.5;
+    box-shadow: 0 6px 20px rgba(0,0,0,.12);
+    z-index: 200;
+    display: none;
+    color: var(--text);
+  }
+  .annotation-popup.show { display: block; }
+  .annotation-popup .note-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: .4rem;
+    font-size: .75rem;
+    color: var(--text-secondary);
+  }
+  .annotation-popup .note-actions { display: flex; gap: .4rem; }
+  .annotation-popup .note-actions button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: .85rem;
+    color: var(--text-secondary);
+    padding: 2px 4px;
+    border-radius: 4px;
+  }
+  .annotation-popup .note-actions button:hover { background: var(--border); }
+  .annotation-popup .note-text { white-space: pre-wrap; word-break: break-word; }
+
+  /* ========== Selection Toolbar ========== */
+  .sel-toolbar {
+    position: fixed;
+    display: none;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .35rem;
+    box-shadow: 0 6px 20px rgba(0,0,0,.12);
+    z-index: 300;
+    gap: .2rem;
+    flex-direction: row;
+  }
+  .sel-toolbar.show { display: flex; }
+
+  .sel-toolbar button {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: .8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .15s ease;
+    background: transparent;
+    color: var(--text);
+  }
+  .sel-toolbar button:hover { background: var(--border); }
+  .sel-toolbar .sep {
+    width: 1px;
+    background: var(--border);
+    margin: 4px 2px;
+    align-self: stretch;
+  }
+
+  /* ========== Annotation Input Modal ========== */
+  .note-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.3);
+    z-index: 400;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .note-modal-overlay.show { display: flex; }
+
+  .note-modal {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    width: 400px;
+    max-width: 90vw;
+    box-shadow: 0 10px 40px rgba(0,0,0,.2);
+  }
+  .note-modal h3 { font-size: 1rem; margin-bottom: 1rem; }
+  .note-modal textarea {
+    width: 100%;
+    height: 100px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .75rem;
+    font-family: var(--font);
+    font-size: .9rem;
+    resize: vertical;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .note-modal textarea:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  .note-modal .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: .5rem;
+    margin-top: 1rem;
+  }
+
   /* ========== Print Styles ========== */
   @media print {
     html { font-size: 12pt; }
     body { background: #fff; }
-    header, .upload-zone, .actions, .file-info, .theme-toggle { display: none !important; }
+    header, .upload-zone, .actions, .file-info, .theme-toggle, .sel-toolbar, .note-modal-overlay { display: none !important; }
     .preview-wrapper { display: block !important; max-width: none; margin: 0; padding: 0; }
     .preview-card {
       box-shadow: none;
@@ -298,6 +478,8 @@
     .markdown-body pre code { color: #1d1d1f !important; }
     .markdown-body a { color: var(--accent); }
     .markdown-body a::after { content: " (" attr(href) ")"; font-size: .8em; color: #999; }
+    mark[data-hl] .hl-remove { display: none !important; }
+    .annotation-popup { display: none !important; }
 
     @page {
       size: A4;
@@ -385,6 +567,10 @@
         <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
       </button>
+      <button class="btn btn-secondary" id="btnClearAnnotations" style="display:none" onclick="clearAllAnnotations()" title="清除所有标注">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>
+        清除标注
+      </button>
       <button class="btn btn-secondary" id="btnReset" style="display:none" onclick="resetAll()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
         重新上传
@@ -421,10 +607,34 @@
   </div>
 </div>
 
+<!-- Selection Toolbar (appears on text select) -->
+<div class="sel-toolbar" id="selToolbar">
+  <button onclick="applyHighlight('red')" title="红色下划线">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ff3b30" stroke-width="2.5" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="20"/><path d="M6 17l6-14 6 14" stroke="currentColor" stroke-width="2"/></svg>
+  </button>
+  <div class="sep"></div>
+  <button onclick="openNoteModal()" title="添加批注">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  </button>
+</div>
+
+<!-- Note Input Modal -->
+<div class="note-modal-overlay" id="noteModalOverlay">
+  <div class="note-modal">
+    <h3>添加批注</h3>
+    <div style="margin-bottom:.75rem;padding:.5rem .75rem;background:var(--bg);border-radius:8px;font-size:.85rem;color:var(--text-secondary);max-height:60px;overflow:hidden;text-overflow:ellipsis;" id="noteSelectedText"></div>
+    <textarea id="noteInput" placeholder="写下你的批注…"></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeNoteModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveNote()">保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- Toast -->
 <div class="toast" id="toast"></div>
 
-<footer>Markdown 预览 & 打印工具 · 支持拖放上传</footer>
+<footer>Markdown 预览 & 打印工具 · 支持拖放上传 · 选中文字可划线/批注</footer>
 
 <!-- Marked.js (Markdown parser) -->
 <script src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
@@ -449,14 +659,72 @@
     showToast(next === 'dark' ? '已切换为深色模式' : '已切换为浅色模式');
   }
 
-  // Apply theme immediately (before DOM fully renders)
   applyTheme(getPreferredTheme());
 
-  // Listen for system theme changes
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
     if (!localStorage.getItem('md-printer-theme')) {
       applyTheme(e.matches ? 'dark' : 'light');
     }
+  });
+
+  // ========== Session Persistence ==========
+  const STORAGE_KEY = 'md-printer-session';
+
+  function saveSession() {
+    const data = {
+      mdRaw: currentMdRaw,
+      fileName: fileName.textContent,
+      fileSize: fileSize.textContent,
+      scrollY: window.scrollY,
+      highlights: serializeHighlights(),
+      annotations: serializeAnnotations()
+    };
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function restoreSession() {
+    const raw = sessionStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (!data.mdRaw) return;
+
+      currentMdRaw = data.mdRaw;
+      fileName.textContent = data.fileName || '';
+      fileSize.textContent = data.fileSize || '';
+      if (data.fileName) fileInfo.classList.add('show');
+
+      renderMarkdown(currentMdRaw, false);
+
+      // Restore highlights
+      if (data.highlights && data.highlights.length) {
+        restoreHighlights(data.highlights);
+      }
+      // Restore annotations
+      if (data.annotations && data.annotations.length) {
+        restoreAnnotations(data.annotations);
+      }
+
+      // Restore scroll position after a tick
+      requestAnimationFrame(() => {
+        window.scrollTo(0, data.scrollY || 0);
+      });
+
+      showToast('已恢复上次阅读状态');
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  // Auto-save on scroll and before unload
+  let scrollSaveTimer;
+  window.addEventListener('scroll', () => {
+    if (!currentMdRaw) return;
+    clearTimeout(scrollSaveTimer);
+    scrollSaveTimer = setTimeout(saveSession, 300);
+  });
+  window.addEventListener('beforeunload', () => {
+    if (currentMdRaw) saveSession();
   });
 
   // ========== Main App ==========
@@ -469,12 +737,15 @@
   const previewContent = document.getElementById('previewContent');
   const btnPrint = document.getElementById('btnPrint');
   const btnReset = document.getElementById('btnReset');
+  const btnClearAnnotations = document.getElementById('btnClearAnnotations');
+  const selToolbar = document.getElementById('selToolbar');
+  const noteModalOverlay = document.getElementById('noteModalOverlay');
 
-  // Configure marked
-  marked.setOptions({
-    breaks: true,
-    gfm: true
-  });
+  let currentMdRaw = '';
+  let pendingRange = null;
+  let annotationCounter = 0;
+
+  marked.setOptions({ breaks: true, gfm: true });
 
   // Click to upload
   uploadZone.addEventListener('click', () => fileInput.click());
@@ -498,7 +769,6 @@
   });
 
   function handleFile(file) {
-    // Validate file
     const validExts = ['.md', '.markdown', '.mdown', '.mkdn', '.mkd', '.mdwn', '.mdtxt', '.mdtext', '.text'];
     const ext = '.' + file.name.split('.').pop().toLowerCase();
     if (!validExts.includes(ext) && file.type !== 'text/markdown') {
@@ -506,24 +776,21 @@
       return;
     }
 
-    // Show file info
     fileName.textContent = file.name;
     fileSize.textContent = formatSize(file.size);
     fileInfo.classList.add('show');
 
-    // Read & render
     const reader = new FileReader();
     reader.onload = (e) => {
-      const md = e.target.result;
-      renderMarkdown(md);
+      currentMdRaw = e.target.result;
+      renderMarkdown(currentMdRaw, true);
     };
     reader.readAsText(file);
   }
 
-  function renderMarkdown(md) {
+  function renderMarkdown(md, scrollToPreview) {
     previewContent.innerHTML = marked.parse(md);
 
-    // Handle checkboxes (GFM task lists)
     previewContent.querySelectorAll('input[type="checkbox"]').forEach(cb => {
       cb.disabled = true;
     });
@@ -531,13 +798,16 @@
     previewWrapper.classList.add('show');
     btnPrint.disabled = false;
     btnReset.style.display = 'inline-flex';
+    btnClearAnnotations.style.display = 'none';
 
-    // Smooth scroll to preview
-    setTimeout(() => {
-      previewWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 100);
+    if (scrollToPreview) {
+      setTimeout(() => {
+        previewWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+      showToast('预览已生成，可以打印了');
+    }
 
-    showToast('预览已生成，可以打印了');
+    saveSession();
   }
 
   function printPreview() {
@@ -545,12 +815,16 @@
   }
 
   function resetAll() {
+    currentMdRaw = '';
     fileInput.value = '';
     fileInfo.classList.remove('show');
     previewWrapper.classList.remove('show');
     previewContent.innerHTML = '';
     btnPrint.disabled = true;
     btnReset.style.display = 'none';
+    btnClearAnnotations.style.display = 'none';
+    annotationCounter = 0;
+    sessionStorage.removeItem(STORAGE_KEY);
     showToast('已重置');
   }
 
@@ -560,7 +834,410 @@
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
-  // Toast
+  // ========== Selection Toolbar ==========
+  document.addEventListener('mouseup', (e) => {
+    // Ignore clicks inside toolbar / modal
+    if (selToolbar.contains(e.target) || noteModalOverlay.contains(e.target)) return;
+
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed || !sel.rangeCount) {
+      hideSelToolbar();
+      return;
+    }
+
+    // Only show toolbar when selection is inside preview
+    const range = sel.getRangeAt(0);
+    if (!previewContent.contains(range.commonAncestorContainer)) {
+      hideSelToolbar();
+      return;
+    }
+
+    pendingRange = range.cloneRange();
+    const rect = range.getBoundingClientRect();
+    selToolbar.style.left = Math.max(8, rect.left + rect.width / 2 - 100) + 'px';
+    selToolbar.style.top = (rect.top - 50 + window.scrollY) + 'px';
+    selToolbar.classList.add('show');
+  });
+
+  document.addEventListener('mousedown', (e) => {
+    if (!selToolbar.contains(e.target) && !noteModalOverlay.contains(e.target)) {
+      hideSelToolbar();
+    }
+  });
+
+  function hideSelToolbar() {
+    selToolbar.classList.remove('show');
+  }
+
+  // ========== Highlight ==========
+  function applyHighlight(color) {
+    if (!pendingRange) return;
+
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(pendingRange);
+
+    const selectedText = pendingRange.toString();
+    if (!selectedText.trim()) return;
+
+    const mark = document.createElement('mark');
+    mark.setAttribute('data-hl', color);
+    mark.setAttribute('data-hl-id', Date.now().toString(36));
+
+    const removeBtn = document.createElement('button');
+    removeBtn.className = 'hl-remove';
+    removeBtn.textContent = '×';
+    removeBtn.onclick = function(e) {
+      e.stopPropagation();
+      removeHighlight(mark);
+    };
+
+    try {
+      pendingRange.surroundContents(mark);
+      mark.appendChild(removeBtn);
+    } catch (e) {
+      // If range spans multiple elements, use extractContents approach
+      const fragment = pendingRange.extractContents();
+      mark.appendChild(fragment);
+      mark.appendChild(removeBtn);
+      pendingRange.insertNode(mark);
+    }
+
+    sel.removeAllRanges();
+    hideSelToolbar();
+    pendingRange = null;
+    btnClearAnnotations.style.display = 'inline-flex';
+    saveSession();
+    showToast('已添加划线');
+  }
+
+  function removeHighlight(mark) {
+    const parent = mark.parentNode;
+    // Remove the remove button
+    const btn = mark.querySelector('.hl-remove');
+    if (btn) btn.remove();
+    // Unwrap mark
+    while (mark.firstChild) {
+      parent.insertBefore(mark.firstChild, mark);
+    }
+    parent.removeChild(mark);
+    parent.normalize();
+    saveSession();
+    showToast('已移除划线');
+    updateClearButtonVisibility();
+  }
+
+  // ========== Annotations ==========
+  function openNoteModal() {
+    if (!pendingRange) return;
+    const text = pendingRange.toString().trim();
+    if (!text) return;
+    document.getElementById('noteSelectedText').textContent = text.length > 100 ? text.slice(0, 100) + '…' : text;
+    document.getElementById('noteInput').value = '';
+    noteModalOverlay.classList.add('show');
+    setTimeout(() => document.getElementById('noteInput').focus(), 100);
+    hideSelToolbar();
+  }
+
+  function closeNoteModal() {
+    noteModalOverlay.classList.remove('show');
+    pendingRange = null;
+  }
+
+  function saveNote() {
+    const noteText = document.getElementById('noteInput').value.trim();
+    if (!noteText || !pendingRange) {
+      closeNoteModal();
+      return;
+    }
+
+    annotationCounter++;
+    const id = 'ann-' + Date.now().toString(36);
+
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(pendingRange);
+
+    // Wrap selected text
+    const anchor = document.createElement('span');
+    anchor.className = 'annotation-anchor';
+    anchor.setAttribute('data-ann-id', id);
+
+    try {
+      pendingRange.surroundContents(anchor);
+    } catch (e) {
+      const fragment = pendingRange.extractContents();
+      anchor.appendChild(fragment);
+      pendingRange.insertNode(anchor);
+    }
+
+    // Add badge
+    const badge = document.createElement('span');
+    badge.className = 'annotation-badge';
+    badge.textContent = annotationCounter;
+    badge.setAttribute('data-ann-id', id);
+    anchor.appendChild(badge);
+
+    // Create popup
+    const popup = document.createElement('div');
+    popup.className = 'annotation-popup';
+    popup.setAttribute('data-ann-id', id);
+    popup.innerHTML =
+      '<div class="note-header">' +
+        '<span>批注 #' + annotationCounter + '</span>' +
+        '<div class="note-actions">' +
+          '<button onclick="editAnnotation(\'' + id + '\')" title="编辑">✏️</button>' +
+          '<button onclick="removeAnnotation(\'' + id + '\')" title="删除">🗑️</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="note-text">' + escapeHtml(noteText) + '</div>';
+    anchor.appendChild(popup);
+
+    // Toggle popup on click
+    badge.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.querySelectorAll('.annotation-popup.show').forEach(p => {
+        if (p !== popup) p.classList.remove('show');
+      });
+      popup.classList.toggle('show');
+    });
+
+    // Close popups on outside click
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.annotation-anchor')) {
+        document.querySelectorAll('.annotation-popup.show').forEach(p => p.classList.remove('show'));
+      }
+    });
+
+    sel.removeAllRanges();
+    closeNoteModal();
+    btnClearAnnotations.style.display = 'inline-flex';
+    saveSession();
+    showToast('批注已添加');
+  }
+
+  function editAnnotation(id) {
+    const popup = document.querySelector('.annotation-popup[data-ann-id="' + id + '"]');
+    if (!popup) return;
+    const noteTextEl = popup.querySelector('.note-text');
+    const currentText = noteTextEl.textContent;
+
+    const textarea = document.createElement('textarea');
+    textarea.value = currentText;
+    textarea.style.cssText = 'width:100%;height:60px;border:1px solid var(--border);border-radius:6px;padding:.5rem;font-family:var(--font);font-size:.85rem;resize:vertical;background:var(--bg);color:var(--text);';
+
+    const btnRow = document.createElement('div');
+    btnRow.style.cssText = 'display:flex;justify-content:flex-end;gap:.4rem;margin-top:.4rem;';
+
+    const saveBtn = document.createElement('button');
+    saveBtn.className = 'btn btn-primary';
+    saveBtn.style.cssText = 'padding:.3rem .8rem;font-size:.8rem;';
+    saveBtn.textContent = '保存';
+    saveBtn.onclick = () => {
+      const newText = textarea.value.trim();
+      if (newText) {
+        noteTextEl.textContent = newText;
+      }
+      noteTextEl.style.display = '';
+      textarea.remove();
+      btnRow.remove();
+      saveSession();
+    };
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.className = 'btn btn-secondary';
+    cancelBtn.style.cssText = 'padding:.3rem .8rem;font-size:.8rem;';
+    cancelBtn.textContent = '取消';
+    cancelBtn.onclick = () => {
+      noteTextEl.style.display = '';
+      textarea.remove();
+      btnRow.remove();
+    };
+
+    btnRow.appendChild(cancelBtn);
+    btnRow.appendChild(saveBtn);
+    noteTextEl.style.display = 'none';
+    noteTextEl.parentNode.insertBefore(textarea, noteTextEl.nextSibling);
+    noteTextEl.parentNode.insertBefore(btnRow, textarea.nextSibling);
+    textarea.focus();
+  }
+
+  function removeAnnotation(id) {
+    const anchor = document.querySelector('.annotation-anchor[data-ann-id="' + id + '"]');
+    if (!anchor) return;
+    const parent = anchor.parentNode;
+    // Remove badge and popup
+    anchor.querySelectorAll('.annotation-badge, .annotation-popup').forEach(el => el.remove());
+    // Unwrap anchor
+    while (anchor.firstChild) {
+      parent.insertBefore(anchor.firstChild, anchor);
+    }
+    parent.removeChild(anchor);
+    parent.normalize();
+    saveSession();
+    showToast('批注已删除');
+    updateClearButtonVisibility();
+  }
+
+  function clearAllAnnotations() {
+    // Remove all highlights
+    previewContent.querySelectorAll('mark[data-hl]').forEach(mark => {
+      const parent = mark.parentNode;
+      mark.querySelector('.hl-remove')?.remove();
+      while (mark.firstChild) {
+        parent.insertBefore(mark.firstChild, mark);
+      }
+      parent.removeChild(mark);
+    });
+    // Remove all annotations
+    previewContent.querySelectorAll('.annotation-anchor').forEach(anchor => {
+      const parent = anchor.parentNode;
+      anchor.querySelectorAll('.annotation-badge, .annotation-popup').forEach(el => el.remove());
+      while (anchor.firstChild) {
+        parent.insertBefore(anchor.firstChild, anchor);
+      }
+      parent.removeChild(anchor);
+    });
+    previewContent.normalize();
+    btnClearAnnotations.style.display = 'none';
+    annotationCounter = 0;
+    saveSession();
+    showToast('已清除所有标注');
+  }
+
+  function updateClearButtonVisibility() {
+    const has = previewContent.querySelectorAll('mark[data-hl], .annotation-anchor').length > 0;
+    btnClearAnnotations.style.display = has ? 'inline-flex' : 'none';
+  }
+
+  // ========== Serialization for Session Persistence ==========
+  function serializeHighlights() {
+    const highlights = [];
+    previewContent.querySelectorAll('mark[data-hl]').forEach(mark => {
+      highlights.push({
+        id: mark.getAttribute('data-hl-id'),
+        color: mark.getAttribute('data-hl'),
+        text: mark.textContent.replace('×', '').trim()
+      });
+    });
+    return highlights;
+  }
+
+  function serializeAnnotations() {
+    const annotations = [];
+    previewContent.querySelectorAll('.annotation-anchor').forEach(anchor => {
+      const popup = anchor.querySelector('.annotation-popup');
+      const noteText = popup ? popup.querySelector('.note-text')?.textContent || '' : '';
+      const badge = anchor.querySelector('.annotation-badge');
+      const num = badge ? badge.textContent : '';
+      // Get the anchor text without badge/popup
+      let anchorText = '';
+      anchor.childNodes.forEach(n => {
+        if (!n.classList || (!n.classList.contains('annotation-badge') && !n.classList.contains('annotation-popup'))) {
+          anchorText += n.textContent;
+        }
+      });
+      annotations.push({
+        id: anchor.getAttribute('data-ann-id'),
+        text: anchorText.trim(),
+        note: noteText,
+        num: num
+      });
+    });
+    return annotations;
+  }
+
+  function restoreHighlights(highlights) {
+    highlights.forEach(h => {
+      findAndWrap(h.text, (range) => {
+        const mark = document.createElement('mark');
+        mark.setAttribute('data-hl', h.color);
+        mark.setAttribute('data-hl-id', h.id || Date.now().toString(36));
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'hl-remove';
+        removeBtn.textContent = '×';
+        removeBtn.onclick = function(e) { e.stopPropagation(); removeHighlight(mark); };
+        try {
+          range.surroundContents(mark);
+          mark.appendChild(removeBtn);
+        } catch (e) { /* skip if can't wrap */ }
+      });
+    });
+    updateClearButtonVisibility();
+  }
+
+  function restoreAnnotations(annotations) {
+    annotations.forEach(a => {
+      annotationCounter++;
+      findAndWrap(a.text, (range) => {
+        const anchor = document.createElement('span');
+        anchor.className = 'annotation-anchor';
+        anchor.setAttribute('data-ann-id', a.id);
+
+        try {
+          range.surroundContents(anchor);
+        } catch (e) {
+          const fragment = range.extractContents();
+          anchor.appendChild(fragment);
+          range.insertNode(anchor);
+        }
+
+        const badge = document.createElement('span');
+        badge.className = 'annotation-badge';
+        badge.textContent = a.num || annotationCounter;
+        badge.setAttribute('data-ann-id', a.id);
+        anchor.appendChild(badge);
+
+        const popup = document.createElement('div');
+        popup.className = 'annotation-popup';
+        popup.setAttribute('data-ann-id', a.id);
+        popup.innerHTML =
+          '<div class="note-header">' +
+            '<span>批注 #' + (a.num || annotationCounter) + '</span>' +
+            '<div class="note-actions">' +
+              '<button onclick="editAnnotation(\'' + a.id + '\')" title="编辑">✏️</button>' +
+              '<button onclick="removeAnnotation(\'' + a.id + '\')" title="删除">🗑️</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="note-text">' + escapeHtml(a.note) + '</div>';
+        anchor.appendChild(popup);
+
+        badge.addEventListener('click', (e) => {
+          e.stopPropagation();
+          document.querySelectorAll('.annotation-popup.show').forEach(p => {
+            if (p !== popup) p.classList.remove('show');
+          });
+          popup.classList.toggle('show');
+        });
+      });
+    });
+    updateClearButtonVisibility();
+  }
+
+  // Find text in previewContent and call callback with the Range
+  function findAndWrap(text, callback) {
+    if (!text) return;
+    const walker = document.createTreeWalker(previewContent, NodeFilter.SHOW_TEXT, null, false);
+    let node;
+    while (node = walker.nextNode()) {
+      const idx = node.textContent.indexOf(text);
+      if (idx !== -1) {
+        const range = document.createRange();
+        range.setStart(node, idx);
+        range.setEnd(node, idx + text.length);
+        callback(range);
+        return; // Only first match
+      }
+    }
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ========== Toast ==========
   let toastTimer;
   function showToast(msg) {
     const toast = document.getElementById('toast');
@@ -570,7 +1247,7 @@
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2500);
   }
 
-  // Keyboard shortcut: Ctrl/Cmd + P
+  // ========== Keyboard Shortcuts ==========
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
       if (!btnPrint.disabled) {
@@ -578,7 +1255,15 @@
         printPreview();
       }
     }
+    if (e.key === 'Escape') {
+      closeNoteModal();
+      hideSelToolbar();
+      document.querySelectorAll('.annotation-popup.show').forEach(p => p.classList.remove('show'));
+    }
   });
+
+  // ========== Restore on Load ==========
+  restoreSession();
 </script>
 
 </body>
